@@ -75,12 +75,14 @@ Add (runs daily at 01:00 server time; EC2 defaults to UTC):
 ## Push curated data back to the DB
 
 `push_master_tables.py` reads `<OUTPUT_DIR>/Raw/<table>.csv` and inserts the rows
-with `push_flag = 1` into the master table. Each table has its own module in
-`push_functions/`, registered in `push_functions/__init__.py`.
+with `push_flag = 1` into the master table. The shared logic is in
+`push_functions/master_table.py`; each table is a small module in `push_functions/`
+registered in `push_functions/__init__.py`.
 
-| Table          | Columns pushed                                                       |
-|----------------|----------------------------------------------------------------------|
-| `master_ae_ie` | `ae_ie_name`, `ae_ie_email`, `ae_ie_address`, `ae_ie_phone`, `is_active = True` |
+| Table               | Columns pushed (plus `is_active = True`)                                          |
+|---------------------|------------------------------------------------------------------------------------|
+| `master_ae_ie`      | `ae_ie_name`, `ae_ie_email`, `ae_ie_address`, `ae_ie_phone`                        |
+| `master_contractor` | `contractor_name`, `contractor_email`, `contractor_address`, `contractor_phone`    |
 
 Names already in the table (case/space-insensitive) are skipped, so re-running is safe.
 
