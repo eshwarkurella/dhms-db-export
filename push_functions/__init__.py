@@ -3,15 +3,15 @@
 Master tables (push_master_tables.py): each is a MasterTable (master_table.py)
 with its own module, registered in PUSHERS.
 
-Mapping tables (push_mapping_tables.py): each module exposes
-    TABLE, build(base_dir), temp_path(base_dir), prepare_rows(df), push(...)
-and is registered in MAPPERS.
+Mapping tables (push_mapping_tables.py): each is a MappingTable (mapping.py)
+configured with its id lookups in its own module, registered in MAPPERS.
 """
 
-from . import master_piu_zone
 from .master_ae_ie import MASTER_AE_IE
 from .master_contractor import MASTER_CONTRACTOR
 from .master_piu import MASTER_PIU
+from .master_piu_region import MASTER_PIU_REGION
+from .master_piu_zone import MASTER_PIU_ZONE
 from .master_region_zone import MASTER_REGION_ZONE
 from .master_state import MASTER_STATE
 from .master_zone import MASTER_ZONE
@@ -23,6 +23,6 @@ PUSHERS = {
 }
 
 MAPPERS = {
-    m.TABLE: m
-    for m in (master_piu_zone,)
+    m.table: m
+    for m in (MASTER_PIU_ZONE, MASTER_PIU_REGION)
 }
