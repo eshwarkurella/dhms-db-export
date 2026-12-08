@@ -3,6 +3,7 @@
 import pandas as pd
 
 from .master_table import normalize_name
+from .source import read_csv
 
 
 def to_id(value) -> str:
@@ -16,6 +17,18 @@ def to_id(value) -> str:
 def id_key(value) -> str:
     """Comparison key for an id, from a CSV string or a DB value (UUID/int)."""
     return str(value).strip().casefold()
+
+
+def latest_columns(path: str, required: list[str]) -> list[str]:
+    """Column names (in order) of a table's Latest export, i.e. the DB table layout."""
+    try:
+        columns = list(read_csv(path).columns)
+    except Exception as e:
+        raise ValueError(f"Cannot read table layout from {path}: {e}") from e
+    missing = [c for c in required if c not in columns]
+    if missing:
+        raise ValueError(f"{path} has no column(s) {missing}; columns are {columns}")
+    return columns
 
 
 def build_lookup(ref: pd.DataFrame, key_cols: list[str]) -> tuple[dict, set]:

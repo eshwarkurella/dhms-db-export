@@ -105,7 +105,7 @@ venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/u
 
 | Step      | What it does                                                                     |
 |-----------|----------------------------------------------------------------------------------|
-| `build`   | Reads `Raw/<table>.csv`, looks up ids in `Latest/` master exports, writes `Raw/temp/<table>.csv` and `Raw/temp/<table>_unmatched.csv` |
+| `build`   | Reads `Raw/<table>.csv`, looks up ids in `Latest/` master exports, writes `Raw/temp/<table>.csv` (same columns and order as `Latest/<table>.csv`, i.e. the DB table; columns not mapped such as `id`, `created_at` are left empty) and `Raw/temp/<table>_unmatched.csv` |
 | `dry-run` | Inserts from `Raw/temp/<table>.csv` in a transaction, then rolls back            |
 | `push`    | Inserts from `Raw/temp/<table>.csv` and commits                                  |
 
