@@ -7,8 +7,8 @@ build: Raw/master_piu_zone.csv (piu_name, zone_code, source_system, push_flag)
                                                  Latest/master_piu_zone.csv (the DB table);
                                                  piu_id, zone_id, source_system filled,
                                                  the rest (id, created_at, ...) left empty
-       -> Raw/temp/master_piu_zone_unmatched.csv (rows that could not be mapped, with reason)
-       Each mapped row is also logged with its piu_name and zone_code for checking.
+       Each row is logged: "mapped" with its ids, or "unmatched" with the reason
+       (unmatched rows are not written and not pushed).
 push:  inserts piu_id, zone_id, source_system from the temp file. A PIU can be in
        several zones of one source, so existing rows are matched on all three.
 """
@@ -36,7 +36,6 @@ def build(base_dir: str) -> tuple[str, int, int]:
     zone_path = f"{base_dir}/Latest/master_zone.csv"
     layout_path = f"{base_dir}/Latest/{TABLE}.csv"
     out_path = temp_path(base_dir)
-    bad_path = f"{base_dir}/Raw/temp/{TABLE}_unmatched.csv"
     log.info("Reading %s, %s, %s, %s", raw_path, piu_path, zone_path, layout_path)
 
     # the temp file gets exactly the DB table's columns, in the same order
@@ -81,19 +80,17 @@ def build(base_dir: str) -> tuple[str, int, int]:
 
     # columns not filled here (id, created_at, ...) stay empty; the DB fills them
     out = pd.DataFrame(mapped, columns=PUSH_COLUMNS).reindex(columns=db_columns)
-    bad = pd.DataFrame(unmatched, columns=["piu_name", "zone_code", "source_system", "reason"])
     write_csv(out, out_path)
-    write_csv(bad, bad_path)  # always written, so an old file never lingers
 
     log.info("Mapped: %d rows -> %s", len(out), out_path)
-    if len(bad):
-        log.warning("Unmatched: %d rows (NOT pushed) -> %s", len(bad), bad_path)
+    if unmatched:
+        log.warning("Unmatched: %d rows (NOT pushed):", len(unmatched))
         for r in unmatched:
             log.warning("  unmatched | %s | %s | %s | %s",
                         r["piu_name"], r["zone_code"], r["source_system"], r["reason"])
     else:
         log.info("Unmatched: 0")
-    return out_path, len(out), len(bad)
+    return out_path, len(out), len(unmatched)
 
 
 def temp_path(base_dir: str) -> str:

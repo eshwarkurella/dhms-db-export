@@ -105,7 +105,7 @@ venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/u
 
 | Step      | What it does                                                                     |
 |-----------|----------------------------------------------------------------------------------|
-| `build`   | Reads `Raw/<table>.csv`, looks up ids in `Latest/` master exports, writes `Raw/temp/<table>.csv` (same columns and order as `Latest/<table>.csv`, i.e. the DB table; columns not mapped such as `id`, `created_at` are left empty) and `Raw/temp/<table>_unmatched.csv` |
+| `build`   | Reads `Raw/<table>.csv`, looks up ids in `Latest/` master exports, writes `Raw/temp/<table>.csv` (same columns and order as `Latest/<table>.csv`, i.e. the DB table; columns not mapped such as `id`, `created_at` are left empty) |
 | `dry-run` | Inserts from `Raw/temp/<table>.csv` in a transaction, then rolls back            |
 | `push`    | Inserts from `Raw/temp/<table>.csv` and commits                                  |
 
@@ -113,8 +113,8 @@ venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/u
 |-------------------|------------------------------------------------------------------------------|-----------------------------------------|
 | `master_piu_zone` | `piu_name` → `master_piu.id`; `zone_code` + `source_system` → `master_zone.id` | `piu_id`, `zone_id`, `source_system` |
 
-Rows whose name/code cannot be found (or match more than one row) go to the
-`_unmatched.csv` file and are not pushed. Existing rows are matched on all pushed columns.
+Rows whose name/code cannot be found (or match more than one row) are listed in the
+`build` output as `unmatched | ... | reason` and are not pushed. Existing rows are matched on all pushed columns.
 
 `build` uses `Latest/`, so after pushing new master rows refresh it first (`python main.py`).
 
