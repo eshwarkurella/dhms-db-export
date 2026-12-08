@@ -19,6 +19,7 @@ from .master_state import MASTER_STATE
 from .master_state_zone import MASTER_STATE_ZONE
 from .master_survey_vendor import MASTER_SURVEY_VENDOR
 from .master_survey_vendor_piu import MASTER_SURVEY_VENDOR_PIU
+from .master_survey_vendor_ro import MASTER_SURVEY_VENDOR_RO
 from .master_zone import MASTER_ZONE
 
 PUSHERS = {
@@ -30,5 +31,6 @@ PUSHERS = {
 MAPPERS = {
     m.table: m
     for m in (MASTER_PIU_ZONE, MASTER_PIU_REGION, MASTER_REGION_ZONE_STATE,
-              MASTER_REGION_ZONE_MAPPING, MASTER_STATE_ZONE, MASTER_SURVEY_VENDOR_PIU)
+              MASTER_REGION_ZONE_MAPPING, MASTER_STATE_ZONE, MASTER_SURVEY_VENDOR_PIU,
+              MASTER_SURVEY_VENDOR_RO)
 }
