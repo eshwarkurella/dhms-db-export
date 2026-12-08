@@ -84,6 +84,7 @@ registered in `push_functions/__init__.py`.
 | `master_ae_ie`      | `ae_ie_name`, `ae_ie_email`, `ae_ie_address`, `ae_ie_phone`                        |
 | `master_contractor` | `contractor_name`, `contractor_email`, `contractor_address`, `contractor_phone`    |
 | `master_zone`       | `zone_code`, `zone_name`, `source` (existing rows matched on `zone_name`)          |
+| `master_piu`        | `piu_name`, `piu_email`, `piu_address`, `piu_contact_no`                           |
 
 Names already in the table (case/space-insensitive) are skipped, so re-running is safe.
 
