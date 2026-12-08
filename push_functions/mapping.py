@@ -7,10 +7,11 @@ build: Raw/<table>.csv (names/codes + push_flag)
                                  (id, created_at, ...) left empty for the DB to fill
        Each row is logged: "mapped" with its ids, or "unmatched" with the reason
        (unmatched rows are not written and not pushed).
-push:  inserts the looked-up columns from the temp file. Existing rows are
-       matched on all of them.
+push:  inserts the looked-up columns (plus any extra_columns) from the temp file.
+       Existing rows are matched on the looked-up columns.
 """
 
+import datetime as dt
 import logging
 from dataclasses import dataclass
 
@@ -93,27 +94,52 @@ class Lookup:
     copy: tuple[tuple[str, str], ...] = ()
 
 
+DATE_FORMATS = ("%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d")   # day first; ISO also accepted
+
+
+def to_iso_date(value: str) -> str:
+    """'09-12-2025' (DD-MM-YYYY) -> '2025-12-09'. Never guesses month-first."""
+    s = value.strip()
+    for fmt in DATE_FORMATS:
+        try:
+            return dt.datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            pass
+    raise ValueError(f"date {value!r} is not DD-MM-YYYY")
+
+
 @dataclass(frozen=True)
 class MappingTable:
+    """lookups      id columns found in the Latest master exports
+    extra_columns   Raw columns pushed as they are (empty -> NULL)
+    dayfirst_dates  those of extra_columns holding DD-MM-YYYY dates; written to the
+                    temp file as YYYY-MM-DD so they cannot be read month-first
+    Existing rows are matched on the lookup columns only (not on extra_columns)."""
     table: str
     lookups: tuple[Lookup, ...]
+    extra_columns: tuple[str, ...] = ()
+    dayfirst_dates: tuple[str, ...] = ()
 
     @property
-    def push_columns(self) -> list[str]:
+    def key_columns(self) -> list[str]:
         cols = []
         for lk in self.lookups:
             cols.append(lk.out_column)
             cols.extend(out for out, _ in lk.copy)
         return cols
 
+    @property
+    def push_columns(self) -> list[str]:
+        return self.key_columns + list(self.extra_columns)
+
     def temp_path(self, base_dir: str) -> str:
         return f"{base_dir}/Raw/temp/{self.table}.csv"
 
     def _key(self, r: dict):
         """Comparison key for a new row or a DB row (UUID/int/text); None if incomplete."""
-        if any(r[c] is None for c in self.push_columns):
+        if any(r[c] is None for c in self.key_columns):
             return None
-        return tuple(normalize_name(str(r[c])) for c in self.push_columns)
+        return tuple(normalize_name(str(r[c])) for c in self.key_columns)
 
     def _label(self, r: dict) -> str:
         return " ".join(f"{c}={r[c]}" for c in self.push_columns)
@@ -132,7 +158,7 @@ class MappingTable:
 
         raw = read_csv(raw_path)
         raw_cols = [c for lk in self.lookups for c in lk.raw_columns]
-        missing = [c for c in raw_cols if c not in raw.columns]
+        missing = [c for c in raw_cols + list(self.extra_columns) if c not in raw.columns]
         if missing:
             raise ValueError(f"Source CSV is missing columns: {missing}")
 
@@ -153,6 +179,14 @@ class MappingTable:
                 row[lk.out_column] = to_id(match["id"])
                 for out, ref_col in lk.copy:
                     row[out] = match[ref_col].strip()
+            for c in self.extra_columns:
+                value = " ".join(rec[c].split())
+                if value and c in self.dayfirst_dates:
+                    try:
+                        value = to_iso_date(value)
+                    except ValueError as e:
+                        errors.append(f"{c}: {e}")
+                row[c] = value
             if errors:
                 unmatched.append((src, "; ".join(errors)))
                 continue
@@ -183,13 +217,14 @@ class MappingTable:
         missing = [c for c in self.push_columns if c not in df.columns]
         if missing:
             raise ValueError(f"Temp CSV is missing columns: {missing}. Run the build step first.")
-        return [{c: r[c].strip() for c in self.push_columns} for r in df.to_dict("records")]
+        # empty cells become NULL
+        return [{c: (r[c].strip() or None) for c in self.push_columns} for r in df.to_dict("records")]
 
     def push(self, engine: Engine, rows: list[dict], schema: str, dry_run: bool = True) -> int:
-        """Insert rows not already in the table; ids are converted to the DB type."""
+        """Insert rows not already in the table; values are converted to the DB types."""
         return insert_new(
             engine, schema, self.table, rows,
-            key_columns=self.push_columns,
+            key_columns=self.key_columns,
             key=self._key,
             label=self._label,
             dry_run=dry_run,

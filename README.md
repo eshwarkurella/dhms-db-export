@@ -123,6 +123,7 @@ venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/u
 | `master_survey_vendor_ro` | `vendor_name` → `master_survey_vendor.id`; `region_name` → `master_region_zone.id` | `vendor_id`, `region_id` |
 | `master_survey_vendor_zone` | `vendor_name` → `master_survey_vendor.id`; `zone_code` + `source_system` → `master_zone.id` (lookup only, not pushed) | `vendor_id`, `zone_id` |
 | `master_project_state` | `upc` → `master_upc_project.id`; `state_name` → `master_state.id` | `project_id`, `state_id` |
+| `master_survey_vendor_upc` | `vendor_name` → `master_survey_vendor.id`; `upc` → `master_upc_project.id` | `vendor_id`, `upc_project_id`, `upc`, `contract_start_date`, `contract_end_date` (Raw dates DD-MM-YYYY → YYYY-MM-DD; existing rows matched on vendor + project only) |
 
 Each mapping table is a `MappingTable` (`push_functions/mapping.py`) configured with
 its `Lookup`s in its own module, and registered in `MAPPERS` in `push_functions/__init__.py`.
