@@ -21,12 +21,13 @@ from .master_survey_vendor import MASTER_SURVEY_VENDOR
 from .master_survey_vendor_piu import MASTER_SURVEY_VENDOR_PIU
 from .master_survey_vendor_ro import MASTER_SURVEY_VENDOR_RO
 from .master_survey_vendor_zone import MASTER_SURVEY_VENDOR_ZONE
+from .master_upc_project import MASTER_UPC_PROJECT
 from .master_zone import MASTER_ZONE
 
 PUSHERS = {
     p.table: p
     for p in (MASTER_AE_IE, MASTER_CONTRACTOR, MASTER_ZONE, MASTER_PIU, MASTER_STATE,
-              MASTER_REGION_ZONE, MASTER_SURVEY_VENDOR)
+              MASTER_REGION_ZONE, MASTER_SURVEY_VENDOR, MASTER_UPC_PROJECT)
 }
 
 MAPPERS = {

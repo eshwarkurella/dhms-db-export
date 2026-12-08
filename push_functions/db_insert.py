@@ -1,25 +1,34 @@
 """Insert rows that are not already in a table, with dry run (rollback)."""
 
+import datetime as dt
 import logging
 import uuid
 from decimal import Decimal
 from typing import Callable, Hashable, Optional
 
+import pandas as pd
 from sqlalchemy import MetaData, Table, insert, select
 from sqlalchemy.engine import Engine
 
 log = logging.getLogger(__name__)
+
+_BOOLS = {"1": True, "true": True, "yes": True, "y": True, "t": True,
+          "0": False, "false": False, "no": False, "n": False, "f": False}
 
 _CONVERTERS = {
     int: lambda v: int(Decimal(v)),
     float: float,
     Decimal: Decimal,
     uuid.UUID: uuid.UUID,
+    dt.date: lambda v: pd.Timestamp(v).date(),                  # '2010-06-17 00:00:00' -> date
+    dt.datetime: lambda v: pd.Timestamp(v).to_pydatetime(),
+    bool: lambda v: _BOOLS[v.strip().lower()],                  # Yes/No, 1/0, true/false
 }
 
 
 def _coerce(table: Table, rows: list[dict]) -> list[dict]:
-    """Convert string values to the column's Python type where needed (int, UUID)."""
+    """Convert string values to the column's Python type where needed
+    (int, float, numeric, UUID, date, timestamp, boolean)."""
     converters = {}
     for col in rows[0]:
         try:
@@ -28,11 +37,17 @@ def _coerce(table: Table, rows: list[dict]) -> list[dict]:
             continue
         if py_type in _CONVERTERS:
             converters[col] = _CONVERTERS[py_type]
-    return [
-        {c: (converters[c](v) if c in converters and isinstance(v, str) else v)
-         for c, v in r.items()}
-        for r in rows
-    ]
+
+    def convert(col, value):
+        if col not in converters or not isinstance(value, str):
+            return value
+        try:
+            return converters[col](value)
+        except (ValueError, KeyError, ArithmeticError) as e:
+            raise ValueError(f"column {col}: cannot convert {value!r} "
+                             f"to {table.c[col].type}") from e
+
+    return [{c: convert(c, v) for c, v in r.items()} for r in rows]
 
 
 def insert_new(
