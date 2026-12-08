@@ -72,6 +72,31 @@ Add (runs daily at 01:00 server time; EC2 defaults to UTC):
 0 1 * * * /home/ec2-user/dhms-db-export/deploy/run.sh
 ```
 
+## Push curated data back to the DB
+
+`push_master_tables.py` reads `<OUTPUT_DIR>/Raw/<table>.csv` and inserts the rows
+with `push_flag = 1` into the master table. Each table has its own module in
+`push_functions/`, registered in `push_functions/__init__.py`.
+
+| Table          | Columns pushed                                                       |
+|----------------|----------------------------------------------------------------------|
+| `master_ae_ie` | `ae_ie_name`, `ae_ie_email`, `ae_ie_address`, `ae_ie_phone`, `is_active = True` |
+
+Names already in the table (case/space-insensitive) are skipped, so re-running is safe.
+
+**Dry run is the default**: the INSERT runs in a transaction and is rolled back,
+so constraint errors show up without saving anything.
+
+```bash
+venv/bin/python push_master_tables.py                          # dry run, all tables
+venv/bin/python push_master_tables.py --table master_ae_ie     # dry run, one table
+venv/bin/python push_master_tables.py --execute                # commit
+venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/uri.csv
+```
+
+The EC2 role needs `s3:GetObject` on the `Raw/` prefix (see `deploy/iam-policy.json`)
+and the DB user needs `INSERT` on the table.
+
 ## Configuration (`.env`)
 
 | Variable         | Description                                                    |
