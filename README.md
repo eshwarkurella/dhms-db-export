@@ -120,6 +120,7 @@ venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/u
 | `master_state_zone` | `state_name` → `master_state.id`; `zone_code` + `source_system` → `master_zone.id` | `state_id`, `zone_id`, `source_system` |
 | `master_survey_vendor_piu` | `vendor_name` → `master_survey_vendor.id`; `piu_name` → `master_piu.id` | `vendor_id`, `piu_id`          |
 | `master_survey_vendor_ro` | `vendor_name` → `master_survey_vendor.id`; `region_name` → `master_region_zone.id` | `vendor_id`, `region_id` |
+| `master_survey_vendor_zone` | `vendor_name` → `master_survey_vendor.id`; `zone_code` + `source_system` → `master_zone.id` (lookup only, not pushed) | `vendor_id`, `zone_id` |
 
 Each mapping table is a `MappingTable` (`push_functions/mapping.py`) configured with
 its `Lookup`s in its own module, and registered in `MAPPERS` in `push_functions/__init__.py`.
