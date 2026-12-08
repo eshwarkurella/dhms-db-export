@@ -86,6 +86,7 @@ registered in `push_functions/__init__.py`.
 | `master_zone`       | `zone_code`, `zone_name`, `source` (existing rows matched on `zone_name`)          |
 | `master_piu`        | `piu_name`, `piu_email`, `piu_address`, `piu_contact_no`                           |
 | `master_state`      | `state_name`                                                                       |
+| `master_region_zone`| `region_name`, `region_email`, `region_address`, `region_type`, `region_contact_no` (existing rows matched on `region_name` + `region_type`) |
 
 Names already in the table (case/space-insensitive) are skipped, so re-running is safe.
 
