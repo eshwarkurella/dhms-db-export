@@ -12,6 +12,7 @@ from .master_contractor import MASTER_CONTRACTOR
 from .master_piu import MASTER_PIU
 from .master_piu_region import MASTER_PIU_REGION
 from .master_piu_zone import MASTER_PIU_ZONE
+from .master_project_state import MASTER_PROJECT_STATE
 from .master_region_zone import MASTER_REGION_ZONE
 from .master_region_zone_mapping import MASTER_REGION_ZONE_MAPPING
 from .master_region_zone_state import MASTER_REGION_ZONE_STATE
@@ -34,5 +35,5 @@ MAPPERS = {
     m.table: m
     for m in (MASTER_PIU_ZONE, MASTER_PIU_REGION, MASTER_REGION_ZONE_STATE,
               MASTER_REGION_ZONE_MAPPING, MASTER_STATE_ZONE, MASTER_SURVEY_VENDOR_PIU,
-              MASTER_SURVEY_VENDOR_RO, MASTER_SURVEY_VENDOR_ZONE)
+              MASTER_SURVEY_VENDOR_RO, MASTER_SURVEY_VENDOR_ZONE, MASTER_PROJECT_STATE)
 }
