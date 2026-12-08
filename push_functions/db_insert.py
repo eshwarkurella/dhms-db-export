@@ -1,12 +1,32 @@
 """Insert rows that are not already in a table, with dry run (rollback)."""
 
 import logging
+import uuid
 from typing import Callable, Hashable, Optional
 
 from sqlalchemy import MetaData, Table, insert, select
 from sqlalchemy.engine import Engine
 
 log = logging.getLogger(__name__)
+
+_CONVERTERS = {int: lambda v: int(float(v)), uuid.UUID: uuid.UUID}
+
+
+def _coerce(table: Table, rows: list[dict]) -> list[dict]:
+    """Convert string values to the column's Python type where needed (int, UUID)."""
+    converters = {}
+    for col in rows[0]:
+        try:
+            py_type = table.c[col].type.python_type
+        except NotImplementedError:
+            continue
+        if py_type in _CONVERTERS:
+            converters[col] = _CONVERTERS[py_type]
+    return [
+        {c: (converters[c](v) if c in converters and isinstance(v, str) else v)
+         for c, v in r.items()}
+        for r in rows
+    ]
 
 
 def insert_new(
@@ -46,7 +66,7 @@ def insert_new(
                      schema, table_name, len(rows) - len(to_insert))
 
             if to_insert:
-                conn.execute(insert(table), to_insert)
+                conn.execute(insert(table), _coerce(table, to_insert))
 
             if dry_run:
                 trans.rollback()

@@ -16,7 +16,7 @@ import pandas as pd
 from sqlalchemy.engine import Engine
 
 from .db_insert import insert_new
-from .mapping import build_lookup, find, to_int
+from .mapping import build_lookup, find, id_key, to_id
 from .master_table import flagged_rows, normalize_name
 from .source import read_csv, write_csv
 
@@ -56,13 +56,13 @@ def build(base_dir: str) -> tuple[str, int, int]:
             continue
 
         row = {
-            "piu_id": to_int(piu["id"]),
-            "zone_id": to_int(zone["id"]),
+            "piu_id": to_id(piu["id"]),
+            "zone_id": to_id(zone["id"]),
             "source_system": zone["source"].strip(),   # spelling as in master_zone
             "piu_name": piu["piu_name"],
             "zone_code": zone["zone_code"],
         }
-        k = (row["piu_id"], row["zone_id"], normalize_name(row["source_system"]))
+        k = _key(row)
         if k in seen:
             log.warning("Skipping duplicate in source: %s", row)
             continue
@@ -95,7 +95,7 @@ def prepare_rows(df: pd.DataFrame) -> list[dict]:
     if missing:
         raise ValueError(f"Temp CSV is missing columns: {missing}. Run the build step first.")
     return [
-        {"piu_id": to_int(r["piu_id"]), "zone_id": to_int(r["zone_id"]),
+        {"piu_id": to_id(r["piu_id"]), "zone_id": to_id(r["zone_id"]),
          "source_system": r["source_system"].strip()}
         for r in df.to_dict("records")
     ]
@@ -104,7 +104,7 @@ def prepare_rows(df: pd.DataFrame) -> list[dict]:
 def _key(r: dict):
     if any(r[c] is None for c in PUSH_COLUMNS):
         return None
-    return (int(r["piu_id"]), int(r["zone_id"]), normalize_name(r["source_system"]))
+    return (id_key(r["piu_id"]), id_key(r["zone_id"]), normalize_name(r["source_system"]))
 
 
 def push(engine: Engine, rows: list[dict], schema: str, dry_run: bool = True) -> int:

@@ -5,13 +5,17 @@ import pandas as pd
 from .master_table import normalize_name
 
 
-def to_int(value) -> int:
-    """'12' or '12.0' -> 12."""
+def to_id(value) -> str:
+    """Id as text (works for UUID and integer ids); converted to the DB type on insert."""
     s = str(value).strip()
-    try:
-        return int(s)
-    except ValueError:
-        return int(float(s))
+    if not s:
+        raise ValueError("empty id in reference CSV")
+    return s
+
+
+def id_key(value) -> str:
+    """Comparison key for an id, from a CSV string or a DB value (UUID/int)."""
+    return str(value).strip().casefold()
 
 
 def build_lookup(ref: pd.DataFrame, key_cols: list[str]) -> tuple[dict, set]:
