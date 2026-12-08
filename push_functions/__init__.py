@@ -13,6 +13,7 @@ from .master_piu import MASTER_PIU
 from .master_piu_region import MASTER_PIU_REGION
 from .master_piu_zone import MASTER_PIU_ZONE
 from .master_region_zone import MASTER_REGION_ZONE
+from .master_region_zone_state import MASTER_REGION_ZONE_STATE
 from .master_state import MASTER_STATE
 from .master_zone import MASTER_ZONE
 
@@ -24,5 +25,5 @@ PUSHERS = {
 
 MAPPERS = {
     m.table: m
-    for m in (MASTER_PIU_ZONE, MASTER_PIU_REGION)
+    for m in (MASTER_PIU_ZONE, MASTER_PIU_REGION, MASTER_REGION_ZONE_STATE)
 }
