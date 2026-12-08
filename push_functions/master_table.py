@@ -1,5 +1,6 @@
 """Generic push for a master table: rows with push_flag = 1 from a Raw CSV."""
 
+import datetime as dt
 import logging
 from dataclasses import dataclass
 
@@ -14,6 +15,20 @@ log = logging.getLogger(__name__)
 def normalize_name(name: str) -> str:
     """Key used to compare names: trimmed, single-spaced, case-insensitive."""
     return " ".join(str(name).split()).casefold()
+
+
+DATE_FORMATS = ("%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d")   # day first; ISO also accepted
+
+
+def to_iso_date(value: str) -> str:
+    """'09-12-2025' (DD-MM-YYYY) -> '2025-12-09'. Never guesses month-first."""
+    s = value.strip()
+    for fmt in DATE_FORMATS:
+        try:
+            return dt.datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            pass
+    raise ValueError(f"date {value!r} is not DD-MM-YYYY")
 
 
 def flagged_rows(df: pd.DataFrame) -> pd.DataFrame:
@@ -35,6 +50,8 @@ class MasterTable:
     match_also: tuple[str, ...] = ()
     # insert is_active = True (turn off for tables without an is_active column)
     set_is_active: bool = True
+    # columns holding DD-MM-YYYY dates; sent as YYYY-MM-DD so they are never read month-first
+    dayfirst_dates: tuple[str, ...] = ()
 
     @property
     def key_columns(self) -> list[str]:
@@ -59,6 +76,9 @@ class MasterTable:
         for rec in flagged_rows(df)[self.columns].to_dict("records"):
             # trim text; empty cells become NULL
             row = {c: (" ".join(str(v).split()) or None) for c, v in rec.items()}
+            for c in self.dayfirst_dates:
+                if row[c]:
+                    row[c] = to_iso_date(row[c])
             name = row[self.name_column]
             if not name:
                 log.warning("Skipping row with empty %s: %s", self.name_column, rec)

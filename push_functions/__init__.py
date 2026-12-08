@@ -25,11 +25,13 @@ from .master_survey_vendor_upc import MASTER_SURVEY_VENDOR_UPC
 from .master_survey_vendor_zone import MASTER_SURVEY_VENDOR_ZONE
 from .master_upc_project import MASTER_UPC_PROJECT
 from .master_zone import MASTER_ZONE
+from .wfm_survey_schedule import WFM_SURVEY_SCHEDULE
 
 PUSHERS = {
     p.table: p
     for p in (MASTER_AE_IE, MASTER_CONTRACTOR, MASTER_ZONE, MASTER_PIU, MASTER_STATE,
-              MASTER_REGION_ZONE, MASTER_SURVEY_VENDOR, MASTER_UPC_PROJECT)
+              MASTER_REGION_ZONE, MASTER_SURVEY_VENDOR, MASTER_UPC_PROJECT,
+              WFM_SURVEY_SCHEDULE)
 }
 
 MAPPERS = {

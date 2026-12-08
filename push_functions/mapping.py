@@ -11,7 +11,6 @@ push:  inserts the looked-up columns (plus any extra_columns) from the temp file
        Existing rows are matched on the looked-up columns.
 """
 
-import datetime as dt
 import logging
 from dataclasses import dataclass
 
@@ -19,7 +18,7 @@ import pandas as pd
 from sqlalchemy.engine import Engine
 
 from .db_insert import insert_new
-from .master_table import flagged_rows, normalize_name
+from .master_table import flagged_rows, normalize_name, to_iso_date
 from .source import read_csv, write_csv
 
 log = logging.getLogger(__name__)
@@ -92,20 +91,6 @@ class Lookup:
     raw_columns: tuple[str, ...]
     ref_columns: tuple[str, ...]
     copy: tuple[tuple[str, str], ...] = ()
-
-
-DATE_FORMATS = ("%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d")   # day first; ISO also accepted
-
-
-def to_iso_date(value: str) -> str:
-    """'09-12-2025' (DD-MM-YYYY) -> '2025-12-09'. Never guesses month-first."""
-    s = value.strip()
-    for fmt in DATE_FORMATS:
-        try:
-            return dt.datetime.strptime(s, fmt).date().isoformat()
-        except ValueError:
-            pass
-    raise ValueError(f"date {value!r} is not DD-MM-YYYY")
 
 
 @dataclass(frozen=True)

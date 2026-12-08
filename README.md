@@ -89,6 +89,7 @@ registered in `push_functions/__init__.py`.
 | `master_region_zone`| `region_name`, `region_email`, `region_address`, `region_type`, `region_contact_no` (existing rows matched on `region_name` + `region_type`) |
 | `master_survey_vendor` | `vendor_name`, `vendor_code`, `survey_system`, `vendor_type`, `zone_code`, `lane_km` — **no `is_active`** (table has none); existing rows matched on `vendor_name` + `survey_system` |
 | `master_upc_project` | 36 project columns incl. the mapped ids (`region_id`, `piu_id`, `state_id`, `contractor_id`, `ae_ie_id`, `nsv/dams/das_zone_id`), see `push_functions/master_upc_project.py` — **no `is_active` / `is_clean_data`**; existing rows matched on `upc`. Source file is built by `project_master_updation/master_upc_project_mapping.ipynb` |
+| `wfm_survey_schedule` | every Raw column except `id`, `created_at`, `updated_at`, `is_active`, `push_flag` (see `push_functions/wfm_survey_schedule.py`) — **no `is_active`**; existing rows matched on `upc` + `survey_cycle` + `survey_phase`; Raw dates DD-MM-YYYY → YYYY-MM-DD |
 
 Names already in the table (case/space-insensitive) are skipped, so re-running is safe.
 
