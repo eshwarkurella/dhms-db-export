@@ -99,7 +99,32 @@ venv/bin/python push_master_tables.py --execute                # commit
 venv/bin/python push_master_tables.py --table master_ae_ie --source path/or/s3/uri.csv
 ```
 
-The EC2 role needs `s3:GetObject` on the `Raw/` prefix (see `deploy/iam-policy.json`)
+### Mapping tables
+
+`push_mapping_tables.py` handles tables that reference master ids. It runs in three steps:
+
+| Step      | What it does                                                                     |
+|-----------|----------------------------------------------------------------------------------|
+| `build`   | Reads `Raw/<table>.csv`, looks up ids in `Latest/` master exports, writes `Raw/temp/<table>.csv` and `Raw/temp/<table>_unmatched.csv` |
+| `dry-run` | Inserts from `Raw/temp/<table>.csv` in a transaction, then rolls back            |
+| `push`    | Inserts from `Raw/temp/<table>.csv` and commits                                  |
+
+| Table             | Lookups                                                                      | Columns pushed                          |
+|-------------------|------------------------------------------------------------------------------|-----------------------------------------|
+| `master_piu_zone` | `piu_name` → `master_piu.id`; `zone_code` + `source_system` → `master_zone.id` | `piu_id`, `zone_id`, `source_system` |
+
+Rows whose name/code cannot be found (or match more than one row) go to the
+`_unmatched.csv` file and are not pushed. Existing rows are matched on all pushed columns.
+
+`build` uses `Latest/`, so after pushing new master rows refresh it first (`python main.py`).
+
+```bash
+venv/bin/python push_mapping_tables.py build   --table master_piu_zone
+venv/bin/python push_mapping_tables.py dry-run --table master_piu_zone
+venv/bin/python push_mapping_tables.py push    --table master_piu_zone
+```
+
+The EC2 role needs `s3:GetObject` on the `Raw/` and `Latest/` prefixes (see `deploy/iam-policy.json`)
 and the DB user needs `INSERT` on the table.
 
 ## Configuration (`.env`)

@@ -11,7 +11,10 @@
       "Sid": "ReadRawForPush",
       "Effect": "Allow",
       "Action": ["s3:GetObject"],
-      "Resource": "arn:aws:s3:::your-bucket-name/DHMS/*/Raw/*"
+      "Resource": [
+        "arn:aws:s3:::your-bucket-name/DHMS/*/Raw/*",
+        "arn:aws:s3:::your-bucket-name/DHMS/*/Latest/*"
+      ]
     },
     {
       "Sid": "ReadDbPassword",
