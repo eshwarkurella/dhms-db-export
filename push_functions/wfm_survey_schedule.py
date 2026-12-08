@@ -1,5 +1,5 @@
 """wfm_survey_schedule: push every column of the Raw CSV except id, created_at,
-updated_at, is_active and push_flag (empty cells become NULL).
+updated_at, is_active, push_flag and survey_no (empty cells become NULL).
 
 One upc has several schedules (cycles / phases), so existing rows are matched on
 upc + survey_cycle + survey_phase. Dates in the Raw file are DD-MM-YYYY and are
@@ -23,7 +23,7 @@ WFM_SURVEY_SCHEDULE = MasterTable(
         "upload_batch_id", "original_scheduled_date", "reschedule_count", "is_locked",
         "locked_at", "dams_external_status", "dams_external_ref", "chainage_start_km",
         "chainage_end_km", "review_notes", "survey_cycle", "survey_phase",
-        "implementing_authority", "survey_no", "actual_survey_date", "survey_machine_id",
+        "implementing_authority", "actual_survey_date", "survey_machine_id",
         "dams_zone_id", "das_zone_id", "surveyed_lane_km",
     ],
     match_also=("survey_cycle", "survey_phase"),
