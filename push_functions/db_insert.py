@@ -2,6 +2,7 @@
 
 import logging
 import uuid
+from decimal import Decimal
 from typing import Callable, Hashable, Optional
 
 from sqlalchemy import MetaData, Table, insert, select
@@ -9,7 +10,12 @@ from sqlalchemy.engine import Engine
 
 log = logging.getLogger(__name__)
 
-_CONVERTERS = {int: lambda v: int(float(v)), uuid.UUID: uuid.UUID}
+_CONVERTERS = {
+    int: lambda v: int(Decimal(v)),
+    float: float,
+    Decimal: Decimal,
+    uuid.UUID: uuid.UUID,
+}
 
 
 def _coerce(table: Table, rows: list[dict]) -> list[dict]:

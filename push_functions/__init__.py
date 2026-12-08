@@ -17,12 +17,13 @@ from .master_region_zone_mapping import MASTER_REGION_ZONE_MAPPING
 from .master_region_zone_state import MASTER_REGION_ZONE_STATE
 from .master_state import MASTER_STATE
 from .master_state_zone import MASTER_STATE_ZONE
+from .master_survey_vendor import MASTER_SURVEY_VENDOR
 from .master_zone import MASTER_ZONE
 
 PUSHERS = {
     p.table: p
     for p in (MASTER_AE_IE, MASTER_CONTRACTOR, MASTER_ZONE, MASTER_PIU, MASTER_STATE,
-              MASTER_REGION_ZONE)
+              MASTER_REGION_ZONE, MASTER_SURVEY_VENDOR)
 }
 
 MAPPERS = {

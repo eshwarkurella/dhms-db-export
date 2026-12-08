@@ -33,7 +33,8 @@ class MasterTable:
     # extra columns that, together with name_column, identify an existing row
     # (e.g. region_type when one name can exist for several types)
     match_also: tuple[str, ...] = ()
-    # is_active is always inserted as True
+    # insert is_active = True (turn off for tables without an is_active column)
+    set_is_active: bool = True
 
     @property
     def key_columns(self) -> list[str]:
@@ -67,7 +68,8 @@ class MasterTable:
                 log.warning("Skipping duplicate in source: %s", self._label(row))
                 continue
             seen.add(key)
-            row["is_active"] = True
+            if self.set_is_active:
+                row["is_active"] = True
             rows.append(row)
         return rows
 

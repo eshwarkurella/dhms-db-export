@@ -79,7 +79,7 @@ with `push_flag = 1` into the master table. The shared logic is in
 `push_functions/master_table.py`; each table is a small module in `push_functions/`
 registered in `push_functions/__init__.py`.
 
-| Table               | Columns pushed (plus `is_active = True`)                                          |
+| Table               | Columns pushed (plus `is_active = True` unless noted)                             |
 |---------------------|------------------------------------------------------------------------------------|
 | `master_ae_ie`      | `ae_ie_name`, `ae_ie_email`, `ae_ie_address`, `ae_ie_phone`                        |
 | `master_contractor` | `contractor_name`, `contractor_email`, `contractor_address`, `contractor_phone`    |
@@ -87,6 +87,7 @@ registered in `push_functions/__init__.py`.
 | `master_piu`        | `piu_name`, `piu_email`, `piu_address`, `piu_contact_no`                           |
 | `master_state`      | `state_name`                                                                       |
 | `master_region_zone`| `region_name`, `region_email`, `region_address`, `region_type`, `region_contact_no` (existing rows matched on `region_name` + `region_type`) |
+| `master_survey_vendor` | `vendor_name`, `vendor_code`, `survey_system`, `vendor_type`, `zone_code`, `lane_km` — **no `is_active`** (table has none); existing rows matched on `vendor_name` + `survey_system` |
 
 Names already in the table (case/space-insensitive) are skipped, so re-running is safe.
 
